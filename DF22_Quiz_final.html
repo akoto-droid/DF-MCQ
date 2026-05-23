@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Finance DF2.2 — Revision Quiz</title>
+<style>
+  :root {
+    --green: #1D9E75; --green-light: #E1F5EE; --green-dark: #0F6E56;
+    --blue: #185FA5; --blue-light: #E6F1FB;
+    --red: #A32D2D; --red-light: #FCEBEB;
+    --amber: #854F0B; --amber-light: #FAEEDA;
+    --gray-50: #F8F9FA; --gray-100: #F1EFE8; --gray-200: #D3D1C7;
+    --gray-400: #888780; --gray-600: #5F5E5A; --gray-900: #1a1a1a;
+    --white: #ffffff; --border: rgba(0,0,0,0.1);
+    --radius: 10px; --radius-lg: 14px;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--gray-50); color: var(--gray-900); min-height: 100vh; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .container { max-width: 680px; margin: 0 auto; padding: 2rem 1rem; }
+
+  /* NAV */
+  nav { background: var(--white); border-bottom: 0.5px solid var(--border); padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .nav-brand { font-size: 15px; font-weight: 600; color: var(--green-dark); display: flex; align-items: center; gap: 8px; }
+  .nav-brand span { width: 28px; height: 28px; background: var(--green); border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; }
+  .nav-right { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--gray-600); }
+  .nav-user { font-weight: 500; color: var(--gray-900); }
+
+  /* CARDS */
+  .card { background: var(--white); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; }
+  .card-sm { padding: 1.25rem; border-radius: var(--radius); }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 22px; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--border); background: var(--white); color: var(--gray-900); transition: background 0.15s, opacity 0.15s; text-decoration: none; }
+  .btn:hover { background: var(--gray-100); }
+  .btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+  .btn-primary:disabled { opacity: 0.45; cursor: default; }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-block { width: 100%; }
+
+  /* FORMS */
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--gray-600); margin-bottom: 5px; }
+  input[type=text], input[type=email], select {
+    width: 100%; padding: 10px 13px; border: 0.5px solid var(--gray-200); border-radius: var(--radius);
+    font-family: var(--font); font-size: 14px; background: var(--white); color: var(--gray-900);
+    outline: none; transition: border-color 0.15s;
+  }
+  input[type=text]:focus, input[type=email]:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .error-msg { font-size: 12px; color: var(--red); margin-top: 4px; display: none; }
+
+  /* HERO / LANDING */
+  .hero { text-align: center; padding: 3rem 0 2rem; }
+  .hero-badge { display: inline-block; background: var(--green-light); color: var(--green-dark); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px; margin-bottom: 1rem; letter-spacing: 0.03em; }
+  .hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 0.5rem; line-height: 1.3; }
+  .hero p { font-size: 15px; color: var(--gray-600); max-width: 420px; margin: 0 auto 2rem; line-height: 1.7; }
+  .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2.5rem; }
+  .feature-item { background: var(--gray-100); border-radius: var(--radius); padding: 16px 12px; text-align: center; }
+  .feature-icon { font-size: 22px; margin-bottom: 6px; }
+  .feature-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .feature-desc { font-size: 12px; color: var(--gray-600); }
+
+  /* UNIT SELECTOR */
+  .unit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 1.5rem 0; }
+  .unit-card { border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px; cursor: pointer; transition: all 0.15s; background: var(--white); text-align: left; }
+  .unit-card:hover { border-color: var(--gray-400); }
+  .unit-card.selected { border-color: var(--green); background: var(--green-light); }
+  .unit-code { font-size: 11px; font-weight: 600; color: var(--gray-400); letter-spacing: 0.05em; margin-bottom: 2px; }
+  .unit-name { font-size: 13px; color: var(--gray-900); font-weight: 500; }
+  .unit-count { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+  /* QUIZ */
+  .quiz-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+  .q-num { font-size: 13px; color: var(--gray-600); white-space: nowrap; }
+  .progress-bar { flex: 1; height: 5px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+  .timer { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: var(--radius); background: var(--gray-100); color: var(--gray-900); white-space: nowrap; border: 0.5px solid var(--border); }
+  .timer.warn { background: var(--red-light); color: var(--red); border-color: var(--red); }
+  .q-tag { font-size: 11px; font-weight: 600; color: var(--green-dark); background: var(--green-light); padding: 3px 10px; border-radius: 99px; display: inline-block; margin-bottom: 10px; }
+  .q-text { font-size: 16px; line-height: 1.65; margin-bottom: 1.25rem; color: var(--gray-900); font-weight: 500; }
+  .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 0.5px solid var(--border); border-radius: var(--radius); cursor: pointer; font-size: 14px; background: var(--white); text-align: left; transition: all 0.12s; line-height: 1.5; color: var(--gray-900); width: 100%; }
+  .opt:hover:not(:disabled) { border-color: var(--green); background: var(--green-light); }
+  .opt-letter { font-weight: 600; font-size: 12px; color: var(--gray-400); min-width: 18px; padding-top: 1px; }
+  .opt.correct { border-color: var(--green-dark); background: var(--green-light); color: var(--green-dark); }
+  .opt.correct .opt-letter { color: var(--green-dark); }
+  .opt.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+  .opt.wrong .opt-letter { color: var(--red); }
+  .opt:disabled { cursor: default; }
+  .explanation { font-size: 13px; color: var(--gray-600); background: var(--gray-100); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 1rem; line-height: 1.6; border-left: 3px solid var(--green); display: none; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; }
+
+  /* RESULTS */
+  .result-hero { text-align: center; padding: 1.5rem 0; }
+  .score-circle { width: 110px; height: 110px; border-radius: 50%; background: var(--green-light); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1rem; border: 3px solid var(--green); }
+  .score-pct { font-size: 28px; font-weight: 700; color: var(--green-dark); line-height: 1; }
+  .score-label { font-size: 11px; color: var(--green-dark); margin-top: 2px; }
+  .grade-pill { display: inline-block; padding: 5px 20px; border-radius: 99px; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .grade-D { background: var(--green-light); color: var(--green-dark); }
+  .grade-C { background: var(--blue-light); color: var(--blue); }
+  .grade-P { background: var(--amber-light); color: var(--amber); }
+  .grade-F { background: var(--red-light); color: var(--red); }
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 1.5rem 0; }
+  .stat-box { background: var(--gray-100); border-radius: var(--radius); padding: 14px 8px; text-align: center; }
+  .stat-n { font-size: 22px; font-weight: 700; }
+  .stat-n.green { color: var(--green-dark); }
+  .stat-n.red { color: var(--red); }
+  .stat-n.amber { color: var(--amber); }
+  .stat-l { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+  .unit-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--border); }
+  .unit-row:last-child { border-bottom: none; }
+  .unit-row-name { font-size: 13px; flex: 1; }
+  .unit-bar-wrap { width: 90px; height: 5px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+  .unit-bar { height: 100%; background: var(--green); border-radius: 3px; }
+  .unit-pct { font-size: 12px; color: var(--gray-600); min-width: 34px; text-align: right; }
+
+  /* LEADERBOARD */
+  .lb-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .lb-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--gray-600); padding: 8px 10px; border-bottom: 0.5px solid var(--border); background: var(--gray-100); }
+  .lb-table td { padding: 10px 10px; border-bottom: 0.5px solid var(--border); }
+  .lb-table tr:last-child td { border-bottom: none; }
+  .lb-table tr.me td { background: var(--green-light); font-weight: 600; }
+  .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 12px; font-weight: 700; }
+  .rank-1 { background: #FFC107; color: #5D4E00; }
+  .rank-2 { background: var(--gray-200); color: var(--gray-600); }
+  .rank-3 { background: #E07B39; color: #4A1B0C; }
+  .rank-n { background: var(--gray-100); color: var(--gray-600); }
+  .grade-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--gray-100); padding: 4px; border-radius: var(--radius); margin-bottom: 1.5rem; }
+  .tab { flex: 1; padding: 8px; text-align: center; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 7px; color: var(--gray-600); border: none; background: transparent; }
+  .tab.active { background: var(--white); color: var(--gray-900); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  /* ADMIN */
+  .admin-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .admin-stat { background: var(--gray-100); border-radius: var(--radius); padding: 16px; }
+  .admin-stat-n { font-size: 26px; font-weight: 700; color: var(--green-dark); }
+  .admin-stat-l { font-size: 13px; color: var(--gray-600); margin-top: 2px; }
+
+  /* MISC */
+  .section-title { font-size: 14px; font-weight: 600; color: var(--gray-600); margin-bottom: 12px; }
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 1.5rem 0; }
+  .text-center { text-align: center; }
+  .text-muted { color: var(--gray-600); font-size: 14px; }
+  .mt-1 { margin-top: 0.5rem; }
+  .mt-2 { margin-top: 1rem; }
+  .mt-3 { margin-top: 1.5rem; }
+  .mb-0 { margin-bottom: 0; }
+  .review-item { border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 8px; }
+  .review-q { font-size: 14px; font-weight: 500; margin-bottom: 8px; line-height: 1.5; }
+  .review-correct { font-size: 13px; color: var(--green-dark); margin-bottom: 3px; }
+  .review-wrong { font-size: 13px; color: var(--red); margin-bottom: 3px; }
+  .review-exp { font-size: 12px; color: var(--gray-600); margin-top: 4px; line-height: 1.5; }
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--gray-600); font-size: 14px; }
+  @media (max-width: 480px) {
+    .form-row { grid-template-columns: 1fr; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .unit-grid { grid-template-columns: 1fr; }
+    .admin-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>DF</span> Digital Finance DF2.2</div>
+  <div class="nav-right">
+    <span id="nav-username" class="nav-user" style="display:none"></span>
+    <button class="btn btn-sm" id="nav-logout" style="display:none" onclick="logout()">Sign out</button>
+    <button class="btn btn-sm" id="nav-admin" style="display:none" onclick="showAdmin()">Admin</button>
+  </div>
+</nav>
+
+<!-- LANDING PAGE -->
+<div id="page-landing" class="page active">
+  <div class="container">
+    <div class="hero">
+      <div class="hero-badge">ICPAR · Operational Level · January 2026</div>
+      <h1>Digital Finance (DF2.2)<br>Revision MCQ Quiz</h1>
+      <p>100 exam-style questions across all 10 units. Register once, track your scores, and see how you rank.</p>
+      <div class="feature-grid">
+        <div class="feature-item"><div class="feature-icon">📝</div><div class="feature-title">100 Questions</div><div class="feature-desc">Covering all 10 units</div></div>
+        <div class="feature-item"><div class="feature-icon">⏱</div><div class="feature-title">Timed Mode</div><div class="feature-desc">90 seconds per question</div></div>
+        <div class="feature-item"><div class="feature-icon">🏆</div><div class="feature-title">Leaderboard</div><div class="feature-desc">See your class ranking</div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="showPage('page-register')">Register &amp; start →</button>
+        <button class="btn" onclick="showPage('page-login')">Already registered? Sign in</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER PAGE -->
+<div id="page-register" class="page">
+  <div class="container">
+    <div class="card" style="max-width:480px;margin:2rem auto;">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:0.35rem;">Create your account</h2>
+      <p class="text-muted mt-1" style="margin-bottom:1.5rem;">Register once to access the quiz and track your progress.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First name</label>
+          <input type="text" id="reg-firstname" placeholder="e.g. Amina">
+          <div class="error-msg" id="err-firstname">Required</div>
+        </div>
+        <div class="form-group">
+          <label>Last name</label>
+          <input type="text" id="reg-lastname" placeholder="e.g. Uwimana">
+          <div class="error-msg" id="err-lastname">Required</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Student ID / Registration number</label>
+        <input type="text" id="reg-studentid" placeholder="e.g. CPA-2024-001">
+        <div class="error-msg" id="err-studentid">Required</div>
+      </div>
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" id="reg-email" placeholder="you@example.com">
+        <div class="error-msg" id="err-email">Enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label>Intake / cohort</label>
+        <select id="reg-intake">
+          <option value="">Select intake</option>
+          <option>Jan 2025</option><option>May 2025</option><option>Sep 2025</option>
+          <option>Jan 2026</option><option>May 2026</option><option>Sep 2026</option>
+        </select>
+        <div class="error-msg" id="err-intake">Required</div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="register()">Create account &amp; continue →</button>
+      <p class="text-center text-muted" style="margin-top:1rem;font-size:13px;">Already registered? <a href="#" onclick="showPage('page-login');return false;" style="color:var(--green-dark);">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="page-login" class="page">
+  <div class="container">
+    <div class="card" style="max-width:420px;margin:2rem auto;">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:0.35rem;">Welcome back</h2>
+      <p class="text-muted mt-1" style="margin-bottom:1.5rem;">Sign in with your student ID to continue.</p>
+      <div class="form-group">
+        <label>Student ID</label>
+        <input type="text" id="login-studentid" placeholder="e.g. CPA-2024-001">
+        <div class="error-msg" id="err-login">Student ID not found. Please register first.</div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="login()">Sign in →</button>
+      <p class="text-center text-muted" style="margin-top:1rem;font-size:13px;">New student? <a href="#" onclick="showPage('page-register');return false;" style="color:var(--green-dark);">Register here</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP PAGE (unit selection) -->
+<div id="page-setup" class="page">
+  <div class="container">
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:0.35rem;">Choose units to revise</h2>
+    <p class="text-muted mt-1" style="margin-bottom:0.5rem;">Select the units you want to include. The quiz will draw up to 100 questions from your selection.</p>
+    <div style="display:flex;gap:8px;margin-bottom:0.75rem;">
+      <button class="btn btn-sm" onclick="selectAllUnits()">Select all</button>
+      <button class="btn btn-sm" onclick="clearUnits()">Clear</button>
+    </div>
+    <div class="unit-grid" id="setup-unit-grid"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding:12px 14px;background:var(--gray-100);border-radius:var(--radius);">
+      <input type="checkbox" id="setup-timed" checked style="width:16px;height:16px;accent-color:var(--green);">
+      <label for="setup-timed" style="margin:0;font-size:14px;font-weight:400;color:var(--gray-900);cursor:pointer;">Timed mode — 90 seconds per question</label>
+    </div>
+    <button class="btn btn-primary" id="setup-start-btn" onclick="startQuiz()" disabled>Start quiz →</button>
+    <button class="btn" style="margin-left:10px;" onclick="showPage('page-dashboard')">Cancel</button>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="page-quiz" class="page">
+  <div class="container">
+    <div class="quiz-header">
+      <span class="q-num" id="q-num">1 / 100</span>
+      <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:1%"></div></div>
+      <span class="timer" id="q-timer">1:30</span>
+    </div>
+    <div class="q-tag" id="q-tag"></div>
+    <p class="q-text" id="q-text"></p>
+    <div class="options" id="q-options"></div>
+    <div class="explanation" id="q-exp"></div>
+    <div class="nav-row">
+      <button class="btn" id="q-skip" onclick="skipQ()">Skip</button>
+      <button class="btn btn-primary" id="q-next" onclick="nextQ()" disabled>Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS PAGE -->
+<div id="page-results" class="page">
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('tab-summary','this',this)">Summary</button>
+      <button class="tab" onclick="switchTab('tab-breakdown','this',this)">By unit</button>
+      <button class="tab" onclick="switchTab('tab-review','this',this)">Review answers</button>
+    </div>
+    <div id="tab-summary">
+      <div class="result-hero">
+        <div class="score-circle"><div class="score-pct" id="res-pct">0%</div><div class="score-label">score</div></div>
+        <div class="grade-pill" id="res-grade">—</div>
+        <p class="text-muted" id="res-rank-text" style="font-size:14px;"></p>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-n green" id="res-correct">0</div><div class="stat-l">Correct</div></div>
+          <div class="stat-box"><div class="stat-n red" id="res-wrong">0</div><div class="stat-l">Wrong</div></div>
+          <div class="stat-box"><div class="stat-n amber" id="res-skip">0</div><div class="stat-l">Skipped</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="retakeSameUnits()">Retake same units →</button>
+        <button class="btn" onclick="showPage('page-setup')">Change units</button>
+        <button class="btn" onclick="showLeaderboard()">Leaderboard</button>
+        <button class="btn" onclick="showPage('page-dashboard')">My history</button>
+      </div>
+    </div>
+    <div id="tab-breakdown" style="display:none;">
+      <div class="section-title">Performance by unit</div>
+      <div id="res-unit-breakdown"></div>
+    </div>
+    <div id="tab-review" style="display:none;">
+      <div class="section-title">Answer review</div>
+      <div id="res-review-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="page-dashboard" class="page">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+      <div>
+        <h2 style="font-size:20px;font-weight:700;margin-bottom:2px;" id="dash-welcome">Welcome back</h2>
+        <p class="text-muted" style="font-size:13px;" id="dash-intake"></p>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showPage('page-setup')">New attempt →</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('dash-tab-history','this',this)">My history</button>
+      <button class="tab" onclick="switchTab('dash-tab-lb','this',this);loadLeaderboardData()">Leaderboard</button>
+    </div>
+    <div id="dash-tab-history">
+      <div id="dash-history-content"></div>
+    </div>
+    <div id="dash-tab-lb" style="display:none;">
+      <div id="dash-lb-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="page-admin" class="page">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+      <h2 style="font-size:20px;font-weight:700;">Admin — overview</h2>
+      <button class="btn btn-sm" onclick="showPage('page-dashboard')">← Back</button>
+    </div>
+    <div class="admin-grid" id="admin-stats"></div>
+    <div class="section-title">All student results</div>
+    <div id="admin-table"></div>
+    <div style="margin-top:1.5rem;">
+      <button class="btn btn-sm" onclick="exportCSV()">Export CSV</button>
+      
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_CODE = 'ICPAR2026';
+const UNITS = [
+  {id:'A',name:'Strategic planning',n:10},
+  {id:'B',name:'Role of finance function',n:10},
+  {id:'C',name:'Risk management',n:10},
+  {id:'D',name:'Information & cyber security',n:10},
+  {id:'E',name:'System selection & implementation',n:10},
+  {id:'F',name:'Data collection',n:10},
+  {id:'G',name:'Data analysis and use',n:10},
+  {id:'H',name:'Data presentation & protection',n:10},
+  {id:'I',name:'Supply chain management',n:10},
+  {id:'J',name:'Management Information Systems',n:10}
+];
+const QB = {
+  A:[
+    {q:"What does the acronym RACI stand for?",o:["Responsible, Accountable, Consulted, Informed","Risk, Authority, Control, Impact","Resource, Allocation, Communication, Implementation","Review, Assign, Complete, Inform"],a:0,e:"RACI is a responsibility assignment matrix: Responsible, Accountable, Consulted, and Informed."},
+    {q:"Which framework developed by ISACA provides guidance for IT governance and management?",o:["ITIL","TOGAF","COBIT","Zachman"],a:2,e:"COBIT (Control Objectives for Information and Related Technologies) is an ISACA framework for IT governance."},
+    {q:"What is the primary purpose of a Technology Roadmap in IT strategy?",o:["Track employee performance","Outline adoption and integration of technology for current and future needs","Manage vendor contracts","Document compliance certifications"],a:1,e:"A Technology Roadmap plans the adoption and integration of technology solutions to meet business needs over time."},
+    {q:"Which cloud model provides software applications over the internet on a subscription basis?",o:["IaaS","PaaS","SaaS","DaaS"],a:2,e:"SaaS (Software as a Service) delivers software over the internet on subscription — e.g. Google Workspace, Salesforce."},
+    {q:"TOGAF stands for:",o:["Technology Operations Governance and Framework","The Open Group Architecture Framework","Total Organisational Governance and Function","Technical Operations and Governance Approach"],a:1,e:"TOGAF — The Open Group Architecture Framework — is a widely adopted enterprise architecture methodology."},
+    {q:"Which role holds overall responsibility for an organisation's IT strategy?",o:["IT Manager","Business Analyst","Chief Information Officer (CIO)","Security Specialist"],a:2,e:"The CIO holds overall responsibility for developing, implementing, and aligning the IT strategy with business objectives."},
+    {q:"SWOT analysis identifies which four elements?",o:["Strategy, Weaknesses, Operations, Technology","Strengths, Weaknesses, Opportunities, Threats","Systems, Workflow, Objectives, Targets","Skills, Work, Output, Timeline"],a:1,e:"SWOT: Strengths, Weaknesses, Opportunities, and Threats — a core strategic planning tool."},
+    {q:"Which component of Enterprise Architecture defines how data is stored, managed, and utilised?",o:["Business Architecture","Technology Architecture","Information Architecture","Data Architecture"],a:3,e:"Data Architecture defines data structures, databases, and data management processes including governance and integrity."},
+    {q:"The Zachman Framework is primarily used to:",o:["Manage software development life cycles","Classify and define enterprise architecture using a matrix of interrogatives and perspectives","Measure IT service delivery performance","Audit cybersecurity controls"],a:1,e:"Zachman uses a matrix of six interrogatives and six perspectives to classify and organise EA artifacts."},
+    {q:"IaaS (Infrastructure as a Service) provides:",o:["Ready-to-use software applications","A platform for developing and deploying applications","Virtualised computing resources such as servers, storage, and networking","Both PaaS and SaaS bundled together"],a:2,e:"IaaS provides virtualised infrastructure (servers, storage, networks) — examples include AWS, Azure, and Google Cloud."}
+  ],
+  B:[
+    {q:"Which of the following is NOT a core responsibility of the finance function?",o:["Budgeting and forecasting","Managing cash flow and investments","Developing and implementing marketing strategies","Ensuring financial reporting accuracy"],a:2,e:"Marketing strategies fall under the marketing department. Finance focuses on financial health, reporting, and strategic alignment."},
+    {q:"What is the primary role of the FP&A team?",o:["Managing accounts payable and receivable","Providing financial insights, supporting strategic planning, and assisting with decision-making","Implementing cybersecurity measures","Overseeing all legal compliance"],a:1,e:"FP&A (Financial Planning and Analysis) focuses on budgeting, forecasting, and analytical support for decisions."},
+    {q:"Which role provides overall leadership within the finance function?",o:["Financial Controller","Treasury Manager","Chief Financial Officer (CFO)","Internal Auditor"],a:2,e:"The CFO provides strategic direction for the entire finance function, managing risks and aligning with goals."},
+    {q:"Why is digital knowledge increasingly essential for modern finance professionals?",o:["To avoid being replaced by AI","To effectively manage financial systems and leverage data analytics tools","To promote their organisation on social media","To explore cryptocurrency opportunities"],a:1,e:"Digital skills enable finance professionals to use advanced systems, analytics, and automation to add strategic value."},
+    {q:"What does the treasury department primarily manage?",o:["Customer relations and sales","Cash flow, investments, and capital structure","Internal auditing and risk management","Legal and regulatory compliance"],a:1,e:"The treasury manages the organisation's liquidity, investments, and capital structure to ensure financial health."},
+    {q:"Finance professionals in SMEs differ from those in large corporations because they:",o:["Focus more on technical IT aspects","Require no digital skills","Often have a more hands-on and multi-faceted role","Are primarily responsible for investment management"],a:2,e:"Due to limited resources, finance professionals in SMEs handle multiple strategic and operational finance tasks."},
+    {q:"Which best describes the benefit of appointing finance professionals with strong technology skills?",o:["They can manage social media campaigns","They enable the organisation to embrace new technologies and enhance efficiency through analytics","They ensure product development stays financially compliant","They reduce resistance to change"],a:1,e:"Technology-skilled finance professionals leverage analytics and automation to improve efficiency and inform strategy."},
+    {q:"Mentorship programmes for finance professionals are significant because they:",o:["Create a more hierarchical structure","Ensure all staff have equal experience","Facilitate knowledge transfer, particularly in technology and cybersecurity","Minimise external training needs"],a:2,e:"Mentorship bridges skills gaps, especially in technology and cybersecurity, building a more adaptable finance team."},
+    {q:"A well-structured finance function that leverages technology includes:",o:["A rigid structure that minimises risk","Strong strategic alignment, cross-functional collaboration, data-driven decision-making, and risk management","A focus on maintaining the status quo","Limited IT planning involvement"],a:1,e:"Modern finance functions integrate these elements to align technology investments with strategy and manage risks."},
+    {q:"How do finance professionals contribute to digital transformation?",o:["By resisting new technologies","By ensuring technological advancements are financially viable and strategically aligned","By outsourcing all digital initiatives","By focusing exclusively on technical aspects"],a:1,e:"Finance professionals validate that digital initiatives make financial and strategic sense, enabling transformation."}
+  ],
+  C:[
+    {q:"Which type of IT risk involves threats targeting confidentiality, integrity, and availability of information systems?",o:["Technology Risks","Cybersecurity Risks","Data Security Risks","Operational Risks"],a:1,e:"Cybersecurity risks include hacking, phishing, malware, ransomware, and DDoS attacks on information systems."},
+    {q:"What does 'inherent risk' refer to?",o:["Risk after controls are applied","Risk associated with human error only","The natural risk of an activity before any controls are applied","Risk transferred to a third party"],a:2,e:"Inherent risk is the raw, uncontrolled level of risk before any mitigation measures are implemented."},
+    {q:"A ransomware attack typically:",o:["Deletes all files permanently","Encrypts critical data and demands payment for its release","Slows down system performance gradually","Monitors user behaviour silently"],a:1,e:"Ransomware encrypts the victim's data and demands a ransom payment in exchange for the decryption key."},
+    {q:"Which risk response strategy involves stopping a high-risk activity completely?",o:["Risk transfer","Risk mitigation","Risk avoidance","Risk acceptance"],a:2,e:"Risk avoidance eliminates the activity that generates the risk, removing the exposure entirely."},
+    {q:"A phishing attack works by:",o:["Overloading a server with traffic","Tricking employees into divulging credentials or personal information","Installing hardware keyloggers","Exploiting unpatched software vulnerabilities"],a:1,e:"Phishing uses deceptive communications to manipulate users into revealing sensitive information or credentials."},
+    {q:"What is the purpose of a Risk Register?",o:["Store encrypted passwords","Document identified risks, their likelihood, impact, and mitigation actions","Record all software licences","Track employee performance"],a:1,e:"A Risk Register logs all identified risks, capturing probability, impact, owner, and response plans."},
+    {q:"Which best describes a DDoS attack?",o:["Fraudulent email sent to executives","Malicious software that self-replicates","Overwhelming a server or network with traffic to disrupt service","Unauthorised access to a database"],a:2,e:"A Distributed Denial of Service (DDoS) attack floods a target with traffic to render it unavailable."},
+    {q:"Residual risk is defined as:",o:["The risk that remains after controls and mitigations have been applied","The highest possible risk in a scenario","Risk that has already materialised","Risk identified but not yet assessed"],a:0,e:"Residual risk is what remains after all risk responses and controls have been implemented."},
+    {q:"Which risk treatment involves purchasing insurance?",o:["Risk avoidance","Risk reduction","Risk transfer","Risk acceptance"],a:2,e:"Risk transfer shifts the financial consequences of risk to another party, most commonly through insurance."},
+    {q:"Data Security Risks primarily involve:",o:["Server hardware failures","Unauthorised access, use, disclosure, modification, or destruction of data","Loss of internet connectivity","Failure of software to update"],a:1,e:"Data security risks focus on protecting data from unauthorised access or tampering throughout its lifecycle."}
+  ],
+  D:[
+    {q:"What is the primary purpose of an Intrusion Detection System (IDS)?",o:["Encrypting data at rest","Automatically blocking all incoming traffic","Identifying and alerting on suspicious network activity","Managing user access credentials"],a:2,e:"An IDS monitors network traffic and system activity to detect and alert on potential intrusions or suspicious behaviour."},
+    {q:"Multi-factor authentication (MFA) enhances security by:",o:["Replacing passwords with biometrics entirely","Requiring two or more verification factors to grant access","Encrypting all stored passwords","Blocking all remote access"],a:1,e:"MFA requires multiple independent credentials, significantly reducing the risk of unauthorised access."},
+    {q:"Which attack targets senior executives to fraudulently transfer funds or data?",o:["Spear phishing","Whaling","Vishing","Smishing"],a:1,e:"Whaling specifically targets high-profile individuals like CEOs or CFOs, exploiting their authority."},
+    {q:"Encryption at rest means:",o:["Data is encrypted during network transmission","Data is encrypted while stored on a device or server","Data is encrypted when deleted","Data is encrypted only during user access"],a:1,e:"Encryption at rest protects stored data from unauthorised physical or logical access."},
+    {q:"What does a SIEM system do?",o:["Physically secures server rooms","Collects, analyses, and correlates security event logs in real time to identify threats","Manages user passwords","Backs up data to the cloud"],a:1,e:"SIEM aggregates and analyses log data from across the organisation to detect security incident patterns."},
+    {q:"Which principle limits user access rights to only what is necessary for their job?",o:["Defence in depth","Zero trust","Least privilege","Separation of duties"],a:2,e:"The principle of least privilege restricts access rights to the bare minimum required for a user's function."},
+    {q:"A penetration test is conducted to:",o:["Train employees on phishing","Simulate a cyberattack to identify vulnerabilities before real attackers do","Install new security software","Review compliance documentation"],a:1,e:"Penetration testing involves ethical hackers attempting to breach systems to proactively identify weaknesses."},
+    {q:"Social engineering attacks exploit:",o:["Software vulnerabilities","Human psychology and trust rather than technical weaknesses","Network protocol flaws","Hardware malfunctions"],a:1,e:"Social engineering manipulates people into divulging information or taking actions that compromise security."},
+    {q:"The key difference between an IDS and an IPS is:",o:["IDS blocks threats automatically; IPS only alerts","IPS blocks threats automatically; IDS only detects and alerts","They are identical in function","IDS is hardware-based; IPS is software-based only"],a:1,e:"An IPS (Intrusion Prevention System) actively blocks detected threats; an IDS only detects and alerts."},
+    {q:"Which is an example of a technical cybersecurity control?",o:["Security awareness training","Enforcing a clean desk policy","Implementing a firewall","Conducting background checks on staff"],a:2,e:"A firewall is a technical control that filters network traffic based on defined security rules."}
+  ],
+  E:[
+    {q:"SDLC stands for:",o:["Software Delivery and Lifecycle Control","System Development Life Cycle","Strategic Digital Launch Criteria","Software Design and Logic Construction"],a:1,e:"SDLC — System Development Life Cycle — is the structured process for planning, creating, testing, and deploying systems."},
+    {q:"Which phase involves moving data from old systems to the new system?",o:["Testing","Data migration","System design","Post-implementation review"],a:1,e:"Data migration transfers data from legacy systems to the new platform, requiring cleaning, validation, and mapping."},
+    {q:"A pilot implementation strategy involves:",o:["Deploying the new system to all users at once","Running old and new systems in parallel indefinitely","Rolling out the system to a small group first before full deployment","Implementing the system module by module"],a:2,e:"A pilot deploys the new system to a limited user group to test it in a live environment before full rollout."},
+    {q:"What is the purpose of a feasibility study in system selection?",o:["Train end users on the new system","Assess whether a proposed system is technically, financially, and operationally viable","Document system bugs after go-live","Negotiate software licences"],a:1,e:"A feasibility study evaluates viability (technical, financial, operational) before committing resources to a project."},
+    {q:"Which project methodology delivers work in short iterative cycles called sprints?",o:["Waterfall","PRINCE2","Agile/Scrum","Critical Path Method"],a:2,e:"Agile (Scrum) uses sprints — short iterative development cycles — with continuous feedback and adaptation."},
+    {q:"User Acceptance Testing (UAT) is performed by:",o:["External auditors","The software vendor's QA team","End users to verify the system meets their requirements before go-live","IT developers to find code bugs"],a:2,e:"UAT involves actual end users testing the system in a realistic environment to confirm it meets business requirements."},
+    {q:"A legacy system is best described as:",o:["Any system less than 5 years old","An old or outdated system still in use and difficult to integrate with newer technology","A cloud-based system","A system still in development"],a:1,e:"Legacy systems are older technologies that remain in operation but are costly to maintain and challenging to integrate."},
+    {q:"Change management in IT projects primarily addresses:",o:["Technical code changes","The human and organisational aspects of transitioning to new systems","Hardware procurement","Budget overruns"],a:1,e:"Change management manages the people side of transitions: communication, training, and overcoming resistance."},
+    {q:"Kotter's 8-step model is used for:",o:["Network security design","Software testing","Leading organisational change","Data modelling"],a:2,e:"Kotter's model provides 8 steps for leading successful organisational change, widely used in IT implementations."},
+    {q:"Which testing phase checks that individual modules function correctly in isolation?",o:["Integration testing","System testing","Unit testing","Regression testing"],a:2,e:"Unit testing validates each individual module independently before combining them into the full system."}
+  ],
+  F:[
+    {q:"'Big Data' is characterised by:",o:["Only large file sizes","High volume, variety, and velocity of data (the 3 Vs)","Data stored exclusively in the cloud","Structured data only"],a:1,e:"Big Data is defined by Volume (size), Variety (formats), and Velocity (speed of generation) — the 3 Vs."},
+    {q:"Primary data is best described as:",o:["Data collected from third-party databases","Data originally collected for a different purpose","Data collected directly from first-hand sources for a specific purpose","Publicly available government statistics"],a:2,e:"Primary data is original data gathered specifically for the current research or business need."},
+    {q:"Which is an example of unstructured data?",o:["A spreadsheet of sales figures","A relational database table","Social media posts and email correspondence","A CSV file of customer records"],a:2,e:"Unstructured data has no predefined format — examples include social media posts, emails, images, and videos."},
+    {q:"A data warehouse is primarily used for:",o:["Real-time transaction processing","Storing and analysing large volumes of historical data for business intelligence","Hosting company websites","Managing employee payroll"],a:1,e:"Data warehouses consolidate historical data from multiple sources to support business intelligence and reporting."},
+    {q:"'Data cleansing' refers to:",o:["Deleting all customer data","Encrypting data before storage","Identifying and correcting inaccurate, incomplete, or duplicate records","Archiving old data to tape storage"],a:2,e:"Data cleansing (scrubbing) improves data quality by detecting and correcting errors, inconsistencies, and duplicates."},
+    {q:"An ETL process stands for:",o:["Encrypt, Transfer, Lock","Extract, Transform, Load","Evaluate, Test, Launch","Edit, Track, Log"],a:1,e:"ETL (Extract, Transform, Load) moves data from source systems, transforms it, and loads it into a data warehouse."},
+    {q:"Secondary data refers to:",o:["Data collected directly by the researcher","Data that has been encrypted","Data originally collected for another purpose, reused for current analysis","Data stored in a secondary backup location"],a:2,e:"Secondary data is existing data (government reports, published research) repurposed for a new analysis."},
+    {q:"'Data governance' best means:",o:["A system for backing up data","The set of policies, standards, and processes ensuring data is managed effectively and ethically","A firewall configuration","A data encryption standard"],a:1,e:"Data governance establishes accountability, policies, and standards for data quality, security, and compliance."},
+    {q:"Real-time data collection enables organisations to:",o:["Reduce the need for data storage","Make immediate decisions based on up-to-date information","Replace all historical data analysis","Eliminate the need for data analysts"],a:1,e:"Real-time data streams enable immediate operational decisions such as fraud detection and live dashboards."},
+    {q:"IoT (Internet of Things) devices contribute to data collection by:",o:["Manually inputting data into systems","Automatically generating and transmitting data from physical objects and sensors","Only collecting customer survey responses","Replacing all human data entry"],a:1,e:"IoT sensors continuously generate and transmit operational data from physical devices and infrastructure."}
+  ],
+  G:[
+    {q:"What is the purpose of regression analysis in data analytics?",o:["Group similar data points together","Identify and quantify the relationship between a dependent variable and one or more independent variables","Visualise data in charts","Detect duplicate records"],a:1,e:"Regression analysis models the relationship between variables to understand influence and make predictions."},
+    {q:"Which technique groups data points into clusters based on similarity?",o:["Regression analysis","Time series analysis","Cluster analysis","Sentiment analysis"],a:2,e:"Cluster analysis groups similar data points without predefined categories — a form of unsupervised learning."},
+    {q:"'Data integrity' means:",o:["Data is encrypted at all times","Data is accurate, consistent, and reliable throughout its lifecycle","Data is accessible to all users","Data is stored in a single location"],a:1,e:"Data integrity ensures data remains accurate, complete, and unaltered throughout collection, storage, and use."},
+    {q:"Which Excel function calculates the average of a range?",o:["SUM","COUNT","AVERAGE","MAX"],a:2,e:"The AVERAGE function in Excel computes the arithmetic mean of a specified range."},
+    {q:"Sentiment analysis is used to:",o:["Predict future stock prices","Identify customer emotions and opinions from text data","Calculate financial ratios","Detect network intrusions"],a:1,e:"Sentiment analysis uses NLP to classify text (reviews, social media) as positive, negative, or neutral."},
+    {q:"A 'pivot table' is primarily used to:",o:["Create network diagrams","Summarise and reorganise large datasets to reveal patterns and trends","Write code","Manage database schemas"],a:1,e:"Pivot tables dynamically summarise, aggregate, filter, and explore large datasets without writing code."},
+    {q:"Time series analysis is most useful for:",o:["Classifying customer segments","Analysing data points collected over time to identify trends, patterns, or seasonality","Grouping unrelated datasets","Visualising geographical data"],a:1,e:"Time series analysis examines time-ordered data to uncover trends, cycles, and seasonal patterns."},
+    {q:"Which is an example of descriptive analytics?",o:["Predicting next quarter's sales using a model","Recommending products to customers in real time","Producing a dashboard summarising last month's performance","Optimising a supply chain algorithm"],a:2,e:"Descriptive analytics summarises historical data to describe what has happened — reports, dashboards, KPI summaries."},
+    {q:"Predictive analytics uses:",o:["Historical data and statistical models to forecast future outcomes","Real-time data to trigger immediate actions","Only qualitative research methods","Social media monitoring tools exclusively"],a:0,e:"Predictive analytics applies statistical algorithms and machine learning to historical data to forecast future events."},
+    {q:"'Data visualisation' aims to:",o:["Encrypt sensitive data","Present data in graphical formats that make patterns and insights easier to understand","Compress data for storage","Automate data collection"],a:1,e:"Data visualisation converts complex data into charts, graphs, and dashboards to communicate insights clearly."}
+  ],
+  H:[
+    {q:"What is GDPR?",o:["A global cybersecurity certification","A European Union regulation on data protection and privacy","A data storage standard for cloud providers","A software development methodology"],a:1,e:"GDPR is the EU's comprehensive data privacy law governing how organisations handle personal data."},
+    {q:"Under GDPR, which is a key right of data subjects?",o:["The right to sell their data","The right to access their personal data held by organisations","The right to remain anonymous from all systems","The right to receive compensation for all data usage"],a:1,e:"GDPR grants data subjects the right of access — they can request a copy of their personal data."},
+    {q:"Which chart type is most appropriate for showing trends over time?",o:["Pie chart","Bar chart","Line chart","Scatter plot"],a:2,e:"Line charts connect data points in time order, making them ideal for visualising trends and changes over time."},
+    {q:"A pie chart is best used to:",o:["Show changes over time","Compare proportions of a whole","Display correlation between two variables","Track individual performance targets"],a:1,e:"Pie charts display the proportional composition of categories within a whole."},
+    {q:"'Data pseudonymisation' means:",o:["Permanently deleting personal data","Replacing identifying information with artificial identifiers so data cannot be directly attributed to an individual","Encrypting all data with a public key","Sharing data publicly while masking server names"],a:1,e:"Pseudonymisation replaces direct identifiers with pseudonyms, reducing re-identification risk while retaining data utility."},
+    {q:"Which chart type is most effective for comparing multiple categories across groups?",o:["Line chart","Clustered bar chart","Pie chart","Bubble chart"],a:1,e:"Clustered bar charts place bars for each category side by side, enabling direct visual comparison across groups."},
+    {q:"Data minimisation under GDPR means:",o:["Storing as much data as possible","Collecting and retaining only the data necessary for the specified purpose","Deleting all data after 30 days","Sharing data with the minimum number of third parties"],a:1,e:"Data minimisation is a core GDPR principle: only the data strictly necessary for the declared purpose should be collected."},
+    {q:"What is the GDPR breach notification requirement?",o:["No notification is ever required","Notify regulators and affected individuals within 72 hours of discovering a breach","Notification must be given annually","Notification is required only for financial data breaches"],a:1,e:"GDPR mandates notification to the supervisory authority within 72 hours and to affected individuals without undue delay."},
+    {q:"A dashboard in business intelligence is:",o:["A data backup system","A visual display of key metrics and KPIs on a single screen for at-a-glance monitoring","A type of database","A project scheduling tool"],a:1,e:"A BI dashboard consolidates KPIs and metrics into a single visual interface for monitoring performance."},
+    {q:"Which GDPR principle requires organisations to be transparent about how they use personal data?",o:["Data minimisation","Accountability","Transparency and fairness","Storage limitation"],a:2,e:"GDPR's transparency principle requires organisations to inform individuals clearly about how their data is used."}
+  ],
+  I:[
+    {q:"What is supply chain management (SCM)?",o:["Managing a company's social media presence","The coordination of activities in sourcing, procurement, production, and delivery of products","Managing only financial transactions","Overseeing marketing campaigns"],a:1,e:"SCM encompasses all activities from raw material sourcing through to delivery of finished goods to the end customer."},
+    {q:"Which technology enables real-time tracking of goods throughout the supply chain?",o:["Spreadsheets","RFID and IoT sensors","Email notifications","Manual stock counts"],a:1,e:"RFID tags and IoT sensors provide automated, real-time visibility of goods moving through the supply chain."},
+    {q:"CRM stands for:",o:["Cost and Revenue Management","Customer Relationship Management","Central Risk Monitoring","Corporate Resource Model"],a:1,e:"CRM (Customer Relationship Management) refers to systems and strategies for managing customer interactions."},
+    {q:"Just-in-Time (JIT) inventory management aims to:",o:["Maintain maximum stock levels","Receive goods only as they are needed in production to reduce holding costs","Outsource all warehousing","Increase safety stock buffers"],a:1,e:"JIT minimises inventory by aligning deliveries with production needs, reducing storage costs and waste."},
+    {q:"Which technology provides a decentralised, immutable record of supply chain transactions?",o:["Cloud ERP","Blockchain","Spreadsheets","RFID only"],a:1,e:"Blockchain creates a tamper-proof distributed ledger for transparent and verifiable supply chain records."},
+    {q:"The 'bullwhip effect' in supply chains refers to:",o:["Sudden failure of a key supplier","Small fluctuations in consumer demand amplifying into larger swings upstream","A virus affecting supply chain software","The impact of currency fluctuations on imports"],a:1,e:"The bullwhip effect describes how minor demand variability at retail level leads to exaggerated swings up the chain."},
+    {q:"An ERP system in supply chain management helps by:",o:["Replacing all human workers","Integrating all business processes on a single platform","Managing only customer-facing operations","Providing data only to the finance department"],a:1,e:"ERP (Enterprise Resource Planning) integrates data across departments for a unified view of operations."},
+    {q:"E-procurement refers to:",o:["Employing procurement staff electronically","Using digital platforms to automate and manage purchasing processes","Outsourcing all procurement to a third party","Buying goods exclusively from online retailers"],a:1,e:"E-procurement uses technology to streamline purchasing workflows from requisition and tendering to order and payment."},
+    {q:"Which metric measures the proportion of customer orders fulfilled completely and on time?",o:["Inventory turnover","Order fill rate","Gross margin","Debtor days"],a:1,e:"Order fill rate tracks the percentage of orders delivered complete, on time, and without damage."},
+    {q:"Big data analytics in supply chain management can be used to:",o:["Replace warehouse staff","Predict demand, optimise inventory levels, and identify supply chain risks","Eliminate the need for suppliers","Only process financial transactions"],a:1,e:"Big data enables predictive demand forecasting, inventory optimisation, and proactive risk identification."}
+  ],
+  J:[
+    {q:"IFMIS stands for:",o:["Integrated Financial Management Information System","International Finance and Management Investment Standard","Internal Financial Monitoring and Inspection Service","Integrated Fiscal and Monetary Investment System"],a:0,e:"IFMIS — Integrated Financial Management Information System — consolidates public financial management functions."},
+    {q:"What is the primary purpose of a Management Information System (MIS)?",o:["To replace human decision-makers","To collect, process, and present information to support management decision-making","To store all company documents","To manage customer relationships only"],a:1,e:"MIS provides accurate, timely information to managers at all levels to support operational and strategic decisions."},
+    {q:"A key benefit of IFMIS in the public sector is:",o:["Increases government secrecy","Improves budget control, transparency, and accountability in public finances","Replaces parliamentary oversight","Eliminates external audits"],a:1,e:"IFMIS enhances transparency, accountability, and efficiency in managing public finances and government expenditure."},
+    {q:"Decision Support Systems (DSS) differ from MIS primarily because:",o:["DSS only produces financial reports","DSS is specifically designed to help managers make semi-structured or unstructured decisions","DSS has no data analysis capabilities","DSS is used only by operational staff"],a:1,e:"DSS focuses on supporting complex, non-routine decisions through modelling and analysis tools."},
+    {q:"An Executive Information System (EIS) is designed for:",o:["Data entry staff","Operational-level employees","Senior executives requiring high-level, strategic information","External stakeholders"],a:2,e:"EIS provides top management with aggregated, strategic-level information — trends, KPIs, and exception reports."},
+    {q:"A Transaction Processing System (TPS) is characterised by:",o:["Support for complex unstructured decisions","Processing high volumes of routine, structured business transactions","Long-term strategic planning support","Ad hoc query and reporting capabilities"],a:1,e:"TPS handles repetitive, high-volume transactions such as payroll, order processing, and point-of-sale operations."},
+    {q:"Data quality in an MIS is critical because:",o:["Poor data increases storage costs","Inaccurate or outdated data leads to flawed decisions and erodes trust in the system","Data quality only matters for external reporting","MIS systems automatically correct data errors"],a:1,e:"Garbage in, garbage out — MIS outputs are only as reliable as the underlying data quality."},
+    {q:"Which component of an MIS captures data from internal operational systems?",o:["External data feeds only","The organisation's own operational systems (ERP, accounting)","Social media platforms","Manual paper records exclusively"],a:1,e:"MIS draws from internal systems (ERP, accounting, CRM) as well as external sources for comprehensive information."},
+    {q:"The role of an MIS in public financial management is:",o:["It replaces the national budget process","It supports accountability, efficient resource allocation, and transparent reporting of public funds","It manages foreign exchange reserves only","It is used only by the Ministry of Finance"],a:1,e:"MIS in public financial management enables transparent reporting, efficient allocation of public funds, and audit trails."},
+    {q:"Access control in an MIS is important because:",o:["It increases system processing speed","It ensures only authorised users can view or modify sensitive financial information","It reduces the need for staff training","It eliminates the need for backups"],a:1,e:"Access controls prevent unauthorised access or modification of MIS data, maintaining confidentiality and integrity."}
+  ]
+};
+
+let currentUser = null;
+let quizState = {questions:[], idx:0, score:0, skipped:0, results:[], timedMode:true, timerInterval:null, timeLeft:90};
+let selectedUnits = new Set();
+
+function getDB(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch{return d;}}
+function setDB(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function switchTab(tabId, dummy, btn){
+  const tabs = btn.closest('.tabs');
+  tabs.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const wrap = tabs.nextElementSibling;
+  let el = wrap;
+  while(el){
+    if(el.id && el.id.startsWith(tabId.split('-').slice(0,-1).join('-')) || el.id===tabId){
+      el.style.display='block';
+    } else if(el.id && el.id !== tabId){
+      el.style.display='none';
+    }
+    el=el.nextElementSibling;
+  }
+  const parent = tabs.parentElement;
+  parent.querySelectorAll(':scope > [id]').forEach(d=>{
+    if(d.tagName==='DIV' && d.id && d!==tabs){
+      d.style.display = d.id===tabId ? 'block':'none';
+    }
+  });
+}
+
+function register(){
+  const fn=document.getElementById('reg-firstname').value.trim();
+  const ln=document.getElementById('reg-lastname').value.trim();
+  const sid=document.getElementById('reg-studentid').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const intake=document.getElementById('reg-intake').value;
+  let valid=true;
+  const show=(id,show)=>document.getElementById(id).style.display=show?'block':'none';
+  show('err-firstname',!fn); if(!fn)valid=false;
+  show('err-lastname',!ln); if(!ln)valid=false;
+  show('err-studentid',!sid); if(!sid)valid=false;
+  show('err-email',!email||!email.includes('@')); if(!email||!email.includes('@'))valid=false;
+  show('err-intake',!intake); if(!intake)valid=false;
+  if(!valid)return;
+  const users=getDB('df_users',{});
+  if(users[sid]){
+    currentUser=users[sid];
+    updateNav();
+    showPage('page-setup');
+    buildSetupGrid();
+    return;
+  }
+  users[sid]={id:sid,name:fn+' '+ln,email,intake,attempts:[]};
+  setDB('df_users',users);
+  currentUser=users[sid];
+  notifyRegistration({name:fn+' '+ln,studentId:sid,email,intake});
+  updateNav();
+  buildSetupGrid();
+  showPage('page-setup');
+}
+
+function login(){
+  const sid=document.getElementById('login-studentid').value.trim();
+  const users=getDB('df_users',{});
+  const err=document.getElementById('err-login');
+  if(!users[sid]){err.style.display='block';return;}
+  err.style.display='none';
+  currentUser=users[sid];
+  updateNav();
+  buildSetupGrid();
+  showDashboard();
+}
+
+const FORMSPREE_ID = 'YOUR_FORMSPREE_ID';
+
+function notifyRegistration(data){
+  if(FORMSPREE_ID==='YOUR_FORMSPREE_ID')return;
+  const now=new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+  fetch('https://formspree.io/f/'+FORMSPREE_ID,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({
+      _subject:'New student registered 2014 DF2.2 Quiz',
+      'Full name':data.name,
+      'Student ID':data.studentId,
+      'Email':data.email,
+      'Intake':data.intake,
+      'Registered at':now,
+      _replyto:data.email
+    })
+  }).catch(()=>{});
+}
+
+function logout(){
+  currentUser=null;
+  updateNav();
+  showPage('page-landing');
+}
+
+function updateNav(){
+  const nu=document.getElementById('nav-username');
+  const nl=document.getElementById('nav-logout');
+  const na=document.getElementById('nav-admin');
+  if(currentUser){
+    nu.textContent=currentUser.name;
+    nu.style.display='inline';
+    nl.style.display='inline-flex';
+    na.style.display='inline-flex';
+  } else {
+    nu.style.display='none';
+    nl.style.display='none';
+    na.style.display='none';
+  }
+}
+
+function buildSetupGrid(){
+  const grid=document.getElementById('setup-unit-grid');
+  grid.innerHTML='';
+  selectedUnits.clear();
+  UNITS.forEach(u=>{
+    const d=document.createElement('div');
+    d.className='unit-card';
+    d.dataset.uid=u.id;
+    d.innerHTML=`<div class="unit-code">Unit ${u.id}</div><div class="unit-name">${u.name}</div><div class="unit-count">${u.n} questions</div>`;
+    d.onclick=()=>{
+      if(selectedUnits.has(u.id)){selectedUnits.delete(u.id);d.classList.remove('selected');}
+      else{selectedUnits.add(u.id);d.classList.add('selected');}
+      document.getElementById('setup-start-btn').disabled=selectedUnits.size===0;
+    };
+    grid.appendChild(d);
+  });
+}
+function selectAllUnits(){
+  document.querySelectorAll('#setup-unit-grid .unit-card').forEach(c=>{
+    selectedUnits.add(c.dataset.uid);c.classList.add('selected');
+  });
+  document.getElementById('setup-start-btn').disabled=false;
+}
+function clearUnits(){
+  document.querySelectorAll('#setup-unit-grid .unit-card').forEach(c=>{c.classList.remove('selected');});
+  selectedUnits.clear();
+  document.getElementById('setup-start-btn').disabled=true;
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startQuiz(){
+  let all=[];
+  selectedUnits.forEach(uid=>{(QB[uid]||[]).forEach(q=>all.push({...q,unit:uid}));});
+  shuffle(all);
+  quizState.questions=all.slice(0,Math.min(100,all.length));
+  quizState.idx=0;quizState.score=0;quizState.skipped=0;quizState.results=[];
+  quizState.timedMode=document.getElementById('setup-timed').checked;
+  showPage('page-quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const {questions,idx}=quizState;
+  if(idx>=questions.length){finishQuiz();return;}
+  const q=questions[idx];
+  document.getElementById('q-num').textContent=`${idx+1} / ${questions.length}`;
+  document.getElementById('q-progress').style.width=`${((idx+1)/questions.length)*100}%`;
+  const u=UNITS.find(u=>u.id===q.unit);
+  document.getElementById('q-tag').textContent=`Unit ${q.unit} — ${u?u.name:''}`;
+  document.getElementById('q-text').textContent=q.q;
+  const opts=document.getElementById('q-options');
+  opts.innerHTML='';
+  const L=['A','B','C','D'];
+  q.o.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=`<span class="opt-letter">${L[i]}</span><span>${opt}</span>`;
+    b.onclick=()=>selectAns(i);
+    opts.appendChild(b);
+  });
+  document.getElementById('q-exp').style.display='none';
+  document.getElementById('q-next').disabled=true;
+  document.getElementById('q-skip').disabled=false;
+  if(quizState.timedMode)startTimer();
+  else document.getElementById('q-timer').textContent='';
+}
+
+function startTimer(){
+  clearInterval(quizState.timerInterval);
+  quizState.timeLeft=90;
+  updateTimer();
+  quizState.timerInterval=setInterval(()=>{
+    quizState.timeLeft--;
+    updateTimer();
+    if(quizState.timeLeft<=0){clearInterval(quizState.timerInterval);autoSkip();}
+  },1000);
+}
+function updateTimer(){
+  const t=document.getElementById('q-timer');
+  const m=Math.floor(quizState.timeLeft/60),s=quizState.timeLeft%60;
+  t.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  t.classList.toggle('warn',quizState.timeLeft<=20);
+}
+function autoSkip(){
+  quizState.results.push({q:quizState.questions[quizState.idx],chosen:-1,correct:false});
+  quizState.skipped++;quizState.idx++;renderQ();
+}
+function selectAns(idx){
+  clearInterval(quizState.timerInterval);
+  const q=quizState.questions[quizState.idx];
+  const correct=idx===q.a;
+  if(correct)quizState.score++;
+  quizState.results.push({q,chosen:idx,correct});
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.a)b.classList.add('correct');
+    else if(i===idx&&!correct)b.classList.add('wrong');
+  });
+  const e=document.getElementById('q-exp');
+  e.textContent=q.e;e.style.display='block';
+  document.getElementById('q-next').disabled=false;
+  document.getElementById('q-skip').disabled=true;
+}
+function skipQ(){
+  clearInterval(quizState.timerInterval);
+  quizState.results.push({q:quizState.questions[quizState.idx],chosen:-1,correct:false});
+  quizState.skipped++;quizState.idx++;renderQ();
+}
+function nextQ(){quizState.idx++;renderQ();}
+
+function finishQuiz(){
+  clearInterval(quizState.timerInterval);
+  const total=quizState.questions.length;
+  const pct=total>0?Math.round((quizState.score/total)*100):0;
+  const wrong=total-quizState.score-quizState.skipped;
+  let grade,gradeClass;
+  if(pct>=80){grade='Distinction';gradeClass='grade-D';}
+  else if(pct>=65){grade='Credit';gradeClass='grade-C';}
+  else if(pct>=50){grade='Pass';gradeClass='grade-P';}
+  else{grade='Below pass';gradeClass='grade-F';}
+
+  if(currentUser){
+    const attempt={date:new Date().toISOString(),score:quizState.score,total,pct,grade,units:Array.from(selectedUnits)};
+    const users=getDB('df_users',{});
+    if(users[currentUser.id]){
+      users[currentUser.id].attempts=users[currentUser.id].attempts||[];
+      users[currentUser.id].attempts.push(attempt);
+      setDB('df_users',users);
+      currentUser=users[currentUser.id];
+    }
+  }
+
+  document.getElementById('res-pct').textContent=`${pct}%`;
+  const gb=document.getElementById('res-grade');
+  gb.textContent=grade;gb.className=`grade-pill ${gradeClass}`;
+  const rankMsg=pct>=80?'Outstanding — you are exam ready!'
+    :pct>=65?'Good work — review weak units to push higher.'
+    :pct>=50?'You passed — targeted revision will help.'
+    :'Keep revising — focus on the units below.';
+  document.getElementById('res-rank-text').textContent=rankMsg;
+  document.getElementById('res-correct').textContent=quizState.score;
+  document.getElementById('res-wrong').textContent=wrong;
+  document.getElementById('res-skip').textContent=quizState.skipped;
+
+  const unitMap={};
+  UNITS.forEach(u=>{unitMap[u.id]={correct:0,total:0,name:u.name};});
+  quizState.results.forEach(r=>{
+    if(r.q&&unitMap[r.q.unit]){unitMap[r.q.unit].total++;if(r.correct)unitMap[r.q.unit].correct++;}
+  });
+  const bd=document.getElementById('res-unit-breakdown');
+  bd.innerHTML='';
+  UNITS.forEach(u=>{
+    const us=unitMap[u.id];
+    if(!us.total)return;
+    const up=Math.round((us.correct/us.total)*100);
+    const row=document.createElement('div');
+    row.className='unit-row';
+    row.innerHTML=`<span class="unit-row-name">Unit ${u.id}: ${u.name}</span><div class="unit-bar-wrap"><div class="unit-bar" style="width:${up}%"></div></div><span class="unit-pct">${up}%</span>`;
+    bd.appendChild(row);
+  });
+
+  const L=['A','B','C','D'];
+  const rl=document.getElementById('res-review-list');
+  rl.innerHTML='';
+  quizState.results.forEach((r,i)=>{
+    if(!r.q)return;
+    const icon=r.correct?'✓':r.chosen===-1?'—':'✗';
+    const ic=r.correct?'var(--green-dark)':r.chosen===-1?'var(--gray-400)':'var(--red)';
+    const d=document.createElement('div');
+    d.className='review-item';
+    d.innerHTML=`<p class="review-q"><span style="color:${ic};font-weight:600;margin-right:6px">${icon}</span>${i+1}. ${r.q.q}</p>
+      <p class="review-correct">✓ Correct: ${L[r.q.a]}. ${r.q.o[r.q.a]}</p>
+      ${r.chosen!==-1&&!r.correct?`<p class="review-wrong">✗ Your answer: ${L[r.chosen]}. ${r.q.o[r.chosen]}</p>`:''}
+      <p class="review-exp">${r.q.e}</p>`;
+    rl.appendChild(d);
+  });
+
+  document.querySelectorAll('#page-results .tabs .tab')[0].click();
+  showPage('page-results');
+}
+
+function retakeSameUnits(){
+  if(selectedUnits.size===0){showPage('page-setup');buildSetupGrid();return;}
+  let all=[];
+  selectedUnits.forEach(uid=>{(QB[uid]||[]).forEach(q=>all.push({...q,unit:uid}));});
+  shuffle(all);
+  quizState.questions=all.slice(0,Math.min(100,all.length));
+  quizState.idx=0;quizState.score=0;quizState.skipped=0;quizState.results=[];
+  quizState.timedMode=document.getElementById('setup-timed').checked;
+  showPage('page-quiz');
+  renderQ();
+}
+
+function resetMyAttempts(){
+  if(!currentUser)return;
+  if(!confirm('Clear your own attempt history? Your registration will remain — only your quiz scores will be deleted.'))return;
+  const users=getDB('df_users',{});
+  if(users[currentUser.id]){
+    users[currentUser.id].attempts=[];
+    setDB('df_users',users);
+    currentUser=users[currentUser.id];
+  }
+  showDashboard();
+}
+
+function showLeaderboard(){showPage('page-dashboard');document.querySelectorAll('#page-dashboard .tabs .tab')[1].click();loadLeaderboardData();}
+
+function loadLeaderboardData(){
+  const users=getDB('df_users',{});
+  const rows=[];
+  Object.values(users).forEach(u=>{
+    if(!u.attempts||!u.attempts.length)return;
+    const best=u.attempts.reduce((b,a)=>a.pct>b.pct?a:b,u.attempts[0]);
+    rows.push({name:u.name,intake:u.intake,pct:best.pct,grade:best.grade,attempts:u.attempts.length,isMe:currentUser&&u.id===currentUser.id});
+  });
+  rows.sort((a,b)=>b.pct-a.pct);
+  const c=document.getElementById('dash-lb-content');
+  if(!rows.length){c.innerHTML='<div class="empty-state">No scores yet. Be the first to complete the quiz!</div>';return;}
+  let html='<table class="lb-table"><thead><tr><th style="width:40px">Rank</th><th>Name</th><th>Intake</th><th>Best score</th><th>Grade</th><th>Attempts</th></tr></thead><tbody>';
+  rows.forEach((r,i)=>{
+    const rb=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+    const gc=r.grade==='Distinction'?'#E1F5EE;color:#0F6E56':r.grade==='Credit'?'#E6F1FB;color:#185FA5':r.grade==='Pass'?'#FAEEDA;color:#854F0B':'#FCEBEB;color:#A32D2D';
+    html+=`<tr${r.isMe?' class="me"':''}><td><span class="rank-badge ${rb}">${i+1}</span></td><td>${r.name}${r.isMe?' <span style="font-size:11px;color:var(--green-dark)">(you)</span>':''}</td><td>${r.intake||'—'}</td><td style="font-weight:600">${r.pct}%</td><td><span class="grade-tag" style="background:${gc}">${r.grade}</span></td><td style="color:var(--gray-600)">${r.attempts}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  c.innerHTML=html;
+}
+
+function showDashboard(){
+  if(!currentUser){showPage('page-login');return;}
+  document.getElementById('dash-welcome').textContent=`Welcome back, ${currentUser.name.split(' ')[0]}`;
+  document.getElementById('dash-intake').textContent=`${currentUser.intake||''} · ${currentUser.id}`;
+  const hc=document.getElementById('dash-history-content');
+  const attempts=(currentUser.attempts||[]).slice().reverse();
+  if(!attempts.length){hc.innerHTML='<div class="empty-state">No attempts yet. Start your first quiz!</div>';showPage('page-dashboard');return;}
+  let html='<div style="display:flex;flex-direction:column;gap:8px;">';
+  attempts.forEach((a,i)=>{
+    const gc=a.grade==='Distinction'?'grade-D':a.grade==='Credit'?'grade-C':a.grade==='Pass'?'grade-P':'grade-F';
+    const d=new Date(a.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    html+=`<div class="card card-sm" style="display:flex;align-items:center;gap:14px;">
+      <div style="text-align:center;min-width:60px;"><div style="font-size:22px;font-weight:700;color:var(--green-dark)">${a.pct}%</div><div style="font-size:11px;color:var(--gray-600)">${a.score}/${a.total}</div></div>
+      <div style="flex:1;"><div style="font-weight:500;font-size:14px;">${d}</div><div style="font-size:12px;color:var(--gray-600);margin-top:2px;">Units: ${(a.units||[]).join(', ')||'All'}</div></div>
+      <span class="grade-pill ${gc}" style="font-size:13px;padding:3px 14px;">${a.grade}</span>
+    </div>`;
+  });
+  html+='</div>';
+  html+=`<div style="margin-top:14px;padding-top:14px;border-top:0.5px solid var(--border);">
+    <button class="btn btn-sm" style="color:var(--red);border-color:var(--red);" onclick="resetMyAttempts()">Reset my attempt history</button>
+    <span style="font-size:12px;color:var(--gray-400);margin-left:10px;">Your registration and account will remain.</span>
+  </div>`;
+  hc.innerHTML=html;
+  document.querySelectorAll('#page-dashboard .tabs .tab')[0].click();
+  showPage('page-dashboard');
+}
+
+function showAdmin(){
+  const code=prompt('Enter admin code:');
+  if(code!==ADMIN_CODE){alert('Incorrect code.');return;}
+  const users=getDB('df_users',{});
+  const allUsers=Object.values(users);
+  const totalAttempts=allUsers.reduce((s,u)=>s+(u.attempts||[]).length,0);
+  const allScores=allUsers.flatMap(u=>(u.attempts||[]).map(a=>a.pct));
+  const avgScore=allScores.length?Math.round(allScores.reduce((s,v)=>s+v,0)/allScores.length):0;
+  document.getElementById('admin-stats').innerHTML=`
+    <div class="admin-stat"><div class="admin-stat-n">${allUsers.length}</div><div class="admin-stat-l">Registered students</div></div>
+    <div class="admin-stat"><div class="admin-stat-n">${totalAttempts}</div><div class="admin-stat-l">Total attempts</div></div>
+    <div class="admin-stat"><div class="admin-stat-n">${avgScore}%</div><div class="admin-stat-l">Average score</div></div>
+    <div class="admin-stat"><div class="admin-stat-n">${allScores.filter(s=>s>=50).length}</div><div class="admin-stat-l">Passing attempts</div></div>`;
+  let html='<table class="lb-table" style="font-size:13px;"><thead><tr><th>Name</th><th>ID</th><th>Intake</th><th>Email</th><th>Attempts</th><th>Best %</th><th>Grade</th></tr></thead><tbody>';
+  allUsers.sort((a,b)=>{
+    const ba=(a.attempts||[]).reduce((m,x)=>Math.max(m,x.pct),0);
+    const bb=(b.attempts||[]).reduce((m,x)=>Math.max(m,x.pct),0);
+    return bb-ba;
+  }).forEach(u=>{
+    const best=u.attempts&&u.attempts.length?u.attempts.reduce((b,a)=>a.pct>b.pct?a:b,u.attempts[0]):null;
+    html+=`<tr><td>${u.name}</td><td style="color:var(--gray-600)">${u.id}</td><td>${u.intake||'—'}</td><td style="color:var(--gray-600)">${u.email}</td><td>${(u.attempts||[]).length}</td><td style="font-weight:600">${best?best.pct+'%':'—'}</td><td>${best?best.grade:'—'}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById('admin-table').innerHTML=html;
+  showPage('page-admin');
+}
+
+function exportCSV(){
+  const users=getDB('df_users',{});
+  let csv='Name,Student ID,Email,Intake,Attempts,Best Score (%),Best Grade\n';
+  Object.values(users).forEach(u=>{
+    const best=u.attempts&&u.attempts.length?u.attempts.reduce((b,a)=>a.pct>b.pct?a:b,u.attempts[0]):null;
+    csv+=`"${u.name}","${u.id}","${u.email}","${u.intake||''}",${(u.attempts||[]).length},${best?best.pct:''},${best?best.grade:''}\n`;
+  });
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='DF22_results.csv';a.click();
+}
+
+function clearAllData(){
+  if(confirm('Delete ALL student data? This cannot be undone.')){localStorage.removeItem('df_users');alert('Cleared.');showPage('page-landing');}}
+</script>
+</body>
+</html>
